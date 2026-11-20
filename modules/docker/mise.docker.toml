@@ -1,0 +1,49 @@
+# Fedora: mise's dnf repos are COPR only, and file entries can't be limited to
+# one distro, so this hook adds Docker's .repo file before packages install.
+[bootstrap.hooks]
+pre-packages = """
+if [ -f /etc/fedora-release ] && [ ! -f /etc/yum.repos.d/docker-ce.repo ]; then
+  S=; [ "$(id -u)" -eq 0 ] || S=sudo
+  $S dnf config-manager addrepo --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+fi
+"""
+
+# Ubuntu: suites is left out, so mise uses this release's codename.
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+
+[bootstrap.packages]
+docker-ce = "latest"
+docker-ce-cli = "latest"
+"containerd.io" = "latest"
+docker-buildx-plugin = "latest"
+docker-compose-plugin = "latest"
+
+[tools]
+lazydocker = "latest"
+dive = "latest"
+
+# The group and the service are done here: mise's [bootstrap.users] needs the
+# user name written in the config, and [bootstrap.services] fails without
+# systemd (CI containers).
+[tasks.bootstrap]
+description = "Add you to the docker group, enable the service, check the tools"
+run = """
+set -e
+S=; [ "$(id -u)" -eq 0 ] || S=sudo
+u="$(id -un)"
+if ! id -nG "$u" | tr ' ' '\\n' | grep -qx docker; then
+  $S usermod -aG docker "$u"
+  echo "added $u to the docker group: log out and back in to use docker without sudo"
+fi
+if [ -d /run/systemd/system ]; then
+  systemctl is-enabled --quiet docker || $S systemctl enable --now docker
+else
+  echo "no systemd running (container?): docker.service not enabled"
+fi
+docker --version && docker buildx version && docker compose version
+lazydocker --version && dive --version
+"""

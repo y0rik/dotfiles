@@ -84,6 +84,7 @@ exclude = ["nvidia"]       # install everything EXCEPT these modules
 | `ai` | bootstrap | Claude Code, opencode, claude-code-router (`ccr`) and the Node it runs on | base, languages |
 | `iac` | bootstrap | Terraform, Packer, Terragrunt, Bicep, Ansible; ICU (Bicep needs it) | base |
 | `kubernetes` | bootstrap | kubectl, kubeadm, kind, k9s, kubectx, kubens, stern, helm | base |
+| `docker` | bootstrap | Docker Engine with buildx and compose from Docker's repo, the service enabled, you added to the `docker` group (log out and back in once); lazydocker, dive | base |
 
 _(More modules are being added.)_
 

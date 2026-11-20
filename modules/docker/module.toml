@@ -1,0 +1,2 @@
+description = "Docker Engine from Docker's own repo (with buildx and compose), the service enabled, you in the docker group; lazydocker, dive"
+depends = ["base"]
