@@ -1,0 +1,13 @@
+[tools]
+kubectl = "latest"
+"aqua:kubernetes/kubernetes/kubeadm" = "latest" # kubeadm; not in mise's registry
+kind = "latest"
+k9s = "latest"
+kubectx = "latest"
+kubens = "latest"
+stern = "latest"
+helm = "latest"
+
+[tasks.bootstrap]
+description = "Check the tools run"
+run = "kubectl version --client && kubeadm version -o short && kind version && k9s version --short && kubectx --help >/dev/null && kubens --help >/dev/null && stern --version && helm version --short"

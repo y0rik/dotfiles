@@ -1,0 +1,2 @@
+description = "Infrastructure as code: Terraform, Packer, Terragrunt, Bicep, Ansible"
+depends = ["base"]

@@ -82,6 +82,8 @@ exclude = ["nvidia"]       # install everything EXCEPT these modules
 | `databases` | bootstrap | pgcli, mycli (from PyPI through uv); libpq | base, languages |
 | `pre-commit` | bootstrap | pre-commit | base |
 | `ai` | bootstrap | Claude Code, opencode, claude-code-router (`ccr`) and the Node it runs on | base, languages |
+| `iac` | bootstrap | Terraform, Packer, Terragrunt, Bicep, Ansible; ICU (Bicep needs it) | base |
+| `kubernetes` | bootstrap | kubectl, kubeadm, kind, k9s, kubectx, kubens, stern, helm | base |
 
 _(More modules are being added.)_
 
@@ -93,7 +95,14 @@ If a real file is already where a link goes, the module fails with `files: refus
 
 ## Pinning a version
 
-_(planned)_ Each tool's version is a line in its module's `mise.<id>.toml`, `"latest"` by default. Change it to a version and re-run.
+Each tool's version is a line in its module's `mise.<id>.toml`, `"latest"` by default. Change it to a version and re-run:
+
+```toml
+# modules/iac/mise.iac.toml
+terraform = "1.9.8"   # was "latest"
+```
+
+`dotfiles --only iac` installs 1.9.8 and makes it the active version; changing the line back to `"latest"` and re-running switches back. Old versions stay installed (`mise prune` removes them). System packages (`[bootstrap.packages]`) aren't upgraded by re-runs: update them with dnf/apt as usual.
 
 ## Logs and results
 

@@ -1,0 +1,2 @@
+description = "Kubernetes tools: kubectl, kubeadm, kind, k9s, kubectx, kubens, stern, helm"
+depends = ["base"]
