@@ -1,0 +1,11 @@
+[bootstrap.packages]
+# PowerShell is a .NET app and needs ICU. On Ubuntu the library's name carries
+# its version (libicu76, …); libicu-dev keeps one name and pulls in the current one.
+icu = { names = { apt = "libicu-dev", dnf = "libicu" } }
+
+[tools]
+powershell = "latest" # pwsh
+
+[tasks.bootstrap]
+description = "Install the PowerShell modules from the PowerShell Gallery (skips installed ones)"
+run = "pwsh --version && pwsh -NoProfile -NonInteractive -File '{{config_root}}/install-modules.ps1'"

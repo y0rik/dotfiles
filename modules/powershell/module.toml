@@ -1,0 +1,2 @@
+description = "PowerShell 7 and PowerShell modules: Microsoft.WinGet.Client, Microsoft.Graph, Az, Pester, PSScriptAnalyzer, PassPushPosh"
+depends = ["base"]

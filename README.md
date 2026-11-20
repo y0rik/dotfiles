@@ -87,6 +87,7 @@ exclude = ["nvidia"]       # install everything EXCEPT these modules
 | `docker` | bootstrap | Docker Engine with buildx and compose from Docker's repo, the service enabled, you added to the `docker` group (log out and back in once); lazydocker, dive | base |
 | `cloud` | bootstrap | Azure CLI, AWS CLI, Google Cloud CLI (install only; sign in yourself) | base |
 | `gh` | bootstrap | GitHub CLI (install only; sign in yourself) | base |
+| `powershell` | bootstrap | PowerShell 7; modules Microsoft.WinGet.Client, Microsoft.Graph, Az, Pester, PSScriptAnalyzer, PassPushPosh (current user, from the PowerShell Gallery; installed ones are left alone) | base |
 
 _(More modules are being added.)_
 
