@@ -1,0 +1,2 @@
+description = "Cloud CLIs, install only (no sign-in): Azure CLI, AWS CLI, Google Cloud CLI"
+depends = ["base"]

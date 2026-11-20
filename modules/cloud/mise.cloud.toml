@@ -1,0 +1,9 @@
+[tools]
+uv = "latest"                # installs the Azure CLI below
+"pipx:azure-cli" = "latest"  # az; not in mise's registry
+aws-cli = "latest"           # aws
+gcloud = "latest"            # gcloud, gsutil, bq
+
+[tasks.bootstrap]
+description = "Check the CLIs run"
+run = "az version && aws --version && gcloud --version"

@@ -85,6 +85,8 @@ exclude = ["nvidia"]       # install everything EXCEPT these modules
 | `iac` | bootstrap | Terraform, Packer, Terragrunt, Bicep, Ansible; ICU (Bicep needs it) | base |
 | `kubernetes` | bootstrap | kubectl, kubeadm, kind, k9s, kubectx, kubens, stern, helm | base |
 | `docker` | bootstrap | Docker Engine with buildx and compose from Docker's repo, the service enabled, you added to the `docker` group (log out and back in once); lazydocker, dive | base |
+| `cloud` | bootstrap | Azure CLI, AWS CLI, Google Cloud CLI (install only; sign in yourself) | base |
+| `gh` | bootstrap | GitHub CLI (install only; sign in yourself) | base |
 
 _(More modules are being added.)_
 

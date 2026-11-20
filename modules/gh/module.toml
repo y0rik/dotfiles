@@ -1,0 +1,2 @@
+description = "GitHub CLI, install only (no sign-in)"
+depends = ["base"]

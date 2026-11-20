@@ -1,0 +1,6 @@
+[tools]
+gh = "latest"
+
+[tasks.bootstrap]
+description = "Check gh runs"
+run = "gh --version"
