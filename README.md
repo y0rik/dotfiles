@@ -81,12 +81,13 @@ exclude = ["nvidia"]       # install everything EXCEPT these modules
 | `languages` | bootstrap | Python, Go, Node.js (mise); libatomic (Node needs it) | base |
 | `databases` | bootstrap | pgcli, mycli (from PyPI through uv); libpq | base, languages |
 | `pre-commit` | bootstrap | pre-commit | base |
-| `ai` | bootstrap | Claude Code, opencode, claude-code-router (`ccr`) and the Node it runs on | base, languages |
+| `ai` | bootstrap | Claude Code, opencode, herdr, claude-code-router (`ccr`) and the Node it runs on | base, languages |
 | `iac` | bootstrap | Terraform, Packer, Terragrunt, Bicep, Ansible; ICU (Bicep needs it) | base |
 | `kubernetes` | bootstrap | kubectl, kubeadm, kind, k9s, kubectx, kubens, stern, helm | base |
 | `docker` | bootstrap | Docker Engine with buildx and compose from Docker's repo, the service enabled, you added to the `docker` group (log out and back in once); lazydocker, dive | base |
 | `cloud` | bootstrap | Azure CLI, AWS CLI, Google Cloud CLI (install only; sign in yourself) | base |
 | `gh` | bootstrap | GitHub CLI (install only; sign in yourself) | base |
+| `sync-tools` | bootstrap | rclone, Syncthing (install only: no remotes set up, Syncthing not started) | base |
 | `powershell` | bootstrap | PowerShell 7; modules Microsoft.WinGet.Client, Microsoft.Graph, Az, Pester, PSScriptAnalyzer, PassPushPosh (current user, from the PowerShell Gallery; installed ones are left alone) | base |
 | `1password` | bootstrap | 1Password desktop app and the `op` CLI, from 1Password's repo (sign in yourself; post-bootstrap needs it) | base |
 | `vscode` | bootstrap | Visual Studio Code from Microsoft's repo; the extensions listed in `modules/vscode/extensions.txt` that are missing (removing a line doesn't uninstall) | base |

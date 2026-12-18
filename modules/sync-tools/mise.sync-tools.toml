@@ -1,0 +1,9 @@
+# Install only: no rclone remotes are configured and Syncthing isn't started
+# (run `syncthing` yourself; its GUI is on http://127.0.0.1:8384).
+[tools]
+rclone = "latest"
+syncthing = "latest"
+
+[tasks.bootstrap]
+description = "Check the tools run"
+run = "rclone version && syncthing --version"

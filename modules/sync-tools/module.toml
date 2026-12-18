@@ -1,0 +1,2 @@
+description = "File sync tools, install only: rclone, Syncthing"
+depends = ["base"]
