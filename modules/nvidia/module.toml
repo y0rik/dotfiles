@@ -1,0 +1,2 @@
+description = "NVIDIA drivers, only on machines with an NVIDIA GPU (else skipped): akmod-nvidia from RPM Fusion on Fedora, ubuntu-drivers on Kubuntu"
+depends = ["base"]

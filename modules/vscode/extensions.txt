@@ -1,0 +1,7 @@
+# VS Code extensions, one id per line (as `code --list-extensions` prints them).
+# Installed if missing; removing a line does not uninstall the extension.
+anthropic.claude-code
+ms-python.python
+golang.go
+ms-vscode.powershell
+opentofu.vscode-opentofu

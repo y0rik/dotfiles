@@ -1,0 +1,2 @@
+description = "Insomnia from Flathub"
+depends = ["flatpak"]

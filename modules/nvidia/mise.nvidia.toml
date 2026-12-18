@@ -1,0 +1,5 @@
+# No [bootstrap.packages]: they would install before the GPU check. install.sh
+# checks for the GPU first and exits 3 (skipped) without one.
+[tasks.bootstrap]
+description = "Install the NVIDIA driver if an NVIDIA GPU is present"
+run = "bash '{{config_root}}/install.sh'"

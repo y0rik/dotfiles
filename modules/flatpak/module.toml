@@ -1,0 +1,2 @@
+description = "Flatpak with the Flathub remote for your user (apps from Flathub install per user)"
+depends = ["base"]

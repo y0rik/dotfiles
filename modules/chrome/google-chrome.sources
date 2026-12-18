@@ -1,0 +1,8 @@
+# Ubuntu: copied to /etc/apt/sources.list.d/google-chrome.sources by modules/base/vendor-repo.sh.
+# The google-chrome-stable package keeps this file (same name and keyring as it writes itself).
+Types: deb
+URIs: https://dl.google.com/linux/chrome-stable/deb/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/google-chrome.gpg

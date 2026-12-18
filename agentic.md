@@ -40,6 +40,7 @@ lib/config.sh         → config_load <file> → CONFIG_INCLUDE / CONFIG_EXCLUDE
 lib/modules.sh        → modules_discover <root>, modules_select <phase> [only-csv] → ordered ids
 lib/apply.sh          → conf.d links, apply_module <id> (mise call + status), apply_save_env, apply_summary
 modules/<id>/         → bootstrap-phase modules (module.toml, mise.<id>.toml, optional files/ for dotfiles)
+modules/base/vendor-repo.sh → adds a vendor repo the vendor's way (1password, vscode, chrome)
 post-bootstrap/<id>/  → post-bootstrap-phase modules
 tests/                → bats tests, helpers.bash (mkmod fixture builder), fixtures, stubs/ (fake mise, sudo), Dockerfile (bats, yq, git, curl)
 .github/workflows/    → CI
@@ -124,6 +125,9 @@ Rules:
 - `"latest"` for a package means "installed, any version": re-runs don't upgrade system packages (no implicit full upgrades).
 - Fedora vendor repos: add them in a `[bootstrap.hooks] pre-packages` hook guarded by `[ -f /etc/fedora-release ] && [ ! -f /etc/yum.repos.d/<x>.repo ]` (`[bootstrap.dnf.repos]` is COPR only, and bootstrap file entries can't be limited to one distro). `modules/docker` is the example. Hooks and tasks run as you: use `sudo` unless `id -u` is 0 (the runner has already asked for the password).
 - Ubuntu vendor repos: `[bootstrap.apt.sources]` needs `key` **and** `fingerprint`, otherwise mise skips the source with only a warning. Leave `suites` out: mise then uses this release's codename.
+- Vendors whose package writes and keeps its own repo file (1Password, VS Code, Chrome): don't use `[bootstrap.apt.sources]`, which would add a second entry with another `Signed-By`, and apt then refuses every source. Ship `<name>.repo` and `<name>.sources` (same file name and keyring path as the package writes) in the module and call `modules/base/vendor-repo.sh` from the `pre-packages` hook with the key URL and its fingerprint; it checks the fingerprint, adds the repo only if the file is missing, and enables a Fedora repo file that ships disabled (`google-chrome`). The module's task starts with `apt-cache policy >/dev/null` on Ubuntu, so a broken source fails the module. `modules/vscode` is the example.
+- Flatpak apps: `"flatpak-user:<flathub id>" = "latest"` in `[bootstrap.packages]` and `depends = ["flatpak"]` (that module adds the Flathub remote for the user). Per user, because a system-wide install asks polkit for a password in a desktop session. mise skips flatpak entries silently when `flatpak` isn't on PATH, so the task checks each app (`flatpak info --user <id>`). Flatpak apps can't be pinned.
+- KDE settings: not linked files (KDE rewrites its config files on save, replacing the link with a real file). Add a `kset <file> <group> <key> <value>` line to `modules/plasma/settings.sh`: it reads first, writes only a different value and prints `changed: …`. A re-run must print no `changed:` line; CI fails on one. Find the key by changing it in System Settings and diffing `~/.config/<file>`.
 - Group membership and system services go in the module's task, not `[bootstrap.users]` (needs the user name written in the config) or `[bootstrap.services]` (fails without systemd, as in CI): check first, change only if needed; enable a service only when `/run/systemd/system` exists.
 - .NET apps (Bicep, PowerShell) need ICU: `icu = { names = { apt = "libicu-dev", dnf = "libicu" } }` (Ubuntu's runtime package name carries the ICU version).
 - A module task can run a script kept in the module folder: `{{config_root}}` in `run` is the module's `conf.d/<id>` link (`modules/powershell/install-modules.ps1`).
@@ -151,12 +155,12 @@ Rules:
 
 ```bash
 bats tests/                        # unit tests (needs mikefarah yq v4 on PATH)
-shellcheck -x install.sh lib/*.sh bin/dotfiles tests/stubs/* tests/integration/*.sh modules/bash/files/bash_bootstrap   # lint (CI pins v0.11.0)
+shellcheck -x install.sh lib/*.sh bin/dotfiles tests/stubs/* tests/integration/*.sh modules/*/*.sh modules/bash/files/bash_bootstrap   # lint (CI pins v0.11.0)
 # Without local installs:
 docker build -q -t dotfiles-test tests/
 docker run --rm -v "$PWD:/code:ro" -w /code dotfiles-test tests/
-docker run --rm --user 1000:1000 -v "$PWD:/code:ro" -w /code dotfiles-test tests/   # also runs the sudo tests
-docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.11.0 -x install.sh lib/*.sh bin/dotfiles tests/stubs/* tests/integration/*.sh modules/bash/files/bash_bootstrap
+docker run --rm --user 1000:1000 --security-opt apparmor=unconfined -v "$PWD:/code:ro" -w /code dotfiles-test tests/   # also runs the sudo tests (docker-default AppArmor can deny kill of the sudo keep-alive)
+docker run --rm -v "$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:v0.11.0 -x install.sh lib/*.sh bin/dotfiles tests/stubs/* tests/integration/*.sh modules/*/*.sh modules/bash/files/bash_bootstrap
 ```
 
 Fixture modules are built per test with `mkmod <root> <bootstrap|post-bootstrap> <id> [dep...]` from `tests/helpers.bash`.
@@ -167,7 +171,9 @@ Fixture modules are built per test with `mkmod <root> <bootstrap|post-bootstrap>
 
 CI (`.github/workflows/ci.yml`) on every push to `develop`/`main` and on PRs:
 - `shellcheck` (pinned image) and `bats`;
-- `integration (fedora:latest | ubuntu:rolling)`, after both pass: the commit is put on branch `ci-under-test`, mounted read-only at `/src` in a fresh container, and `tests/integration/run.sh` runs the real launcher (`DOTFILES_REPO=/src`) with `tests/integration/dotfiles.ci.toml`, then for every applied module checks `mise -E <id> bootstrap plan` shows `0 create, 0 update, … 0 remove` (plan covers system packages only; "nothing configured" is fine) and `mise -E <id> bootstrap status --missing` passes (tools and dotfiles too), then runs `dotfiles` twice more. If `bash` was applied it also checks `~/.bashrc` has the include line once and that a clean `env -i … bash -ic` shell has `~/.local/bin` on PATH, `dotfiles`, mise activated, mise completion and the oh-my-posh prompt. On failure it prints the run logs.
+- `integration (fedora:latest | ubuntu:rolling)`, after both pass: the commit is put on branch `ci-under-test`, mounted read-only at `/src` in a fresh container, and `tests/integration/run.sh` runs the real launcher (`DOTFILES_REPO=/src`) with `tests/integration/dotfiles.ci.toml`, then for every applied module checks `mise -E <id> bootstrap plan` shows `0 create, 0 update, … 0 remove` (plan covers system packages only; "nothing configured" is fine) and `mise -E <id> bootstrap status --missing` passes (tools and dotfiles too), then runs `dotfiles` twice more, which must print no `changed:` line (module scripts print one when they change a setting). If `bash` was applied it also checks `~/.bashrc` has the include line once and that a clean `env -i … bash -ic` shell has `~/.local/bin` on PATH, `dotfiles`, mise activated, mise completion and the oh-my-posh prompt. On failure it prints the run logs.
+
+**VM check** (GUI and hardware modules, excluded in CI: `1password`, `chrome`, `vscode`, `flatpak`, `desktop-apps`, `obsidian`, `insomnia`, `plasma`, `virtualization`, `nvidia`): in a fresh Fedora KDE or Kubuntu VM, as your user, clone the commit to `/src` (`sudo git clone -b <branch> <repo> /src && sudo git -C /src checkout -B ci-under-test`) and run `DOTFILES_TEST_CONFIG=/src/dotfiles.toml bash /src/tests/integration/run.sh`: the same checks on every module. Then by hand: the apps start, `virsh list` works without sudo after logging in again, and the Plasma settings show after logging in again; on a VM without a GPU `nvidia` shows `skipped: no NVIDIA GPU`.
 
 Test hooks: `DOTFILES_ROOT` (repo/module tree), `DOTFILES_OS_RELEASE` (os-release path), `DOTFILES_LOG_DIR` (log directory), `DOTFILES_COLOR`, `DOTFILES_YQ` (yq command), `MISE_CONFIG_DIR` (mise's config dir, as mise itself reads it).
 

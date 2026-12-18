@@ -1,0 +1,4 @@
+# Cloning repos into it needs SSH keys, so that belongs to post-bootstrap.
+[tasks.bootstrap]
+description = "Create ~/projects/git_root"
+run = "mkdir -p ~/projects/git_root"

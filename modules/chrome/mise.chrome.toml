@@ -1,0 +1,16 @@
+# The Chrome package writes its own repo file on Ubuntu; mise's
+# [bootstrap.apt.sources] would then clash with it, so the repo is added the
+# vendor's way on both distros (modules/base/vendor-repo.sh).
+[bootstrap.hooks]
+pre-packages = "bash '{{config_root}}/../base/vendor-repo.sh' '{{config_root}}' google-chrome https://dl.google.com/linux/linux_signing_key.pub EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796"
+
+[bootstrap.packages]
+google-chrome-stable = "latest"
+
+[tasks.bootstrap]
+description = "Check Chrome"
+run = """
+set -e
+if [ ! -f /etc/fedora-release ]; then apt-cache policy >/dev/null; fi
+google-chrome-stable --version
+"""

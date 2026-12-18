@@ -1,0 +1,9 @@
+# Fedora: copied to /etc/yum.repos.d/google-chrome.repo by modules/base/vendor-repo.sh
+# (Fedora's own third-party copy of this file ships disabled; the helper enables it).
+[google-chrome]
+name=google-chrome
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
+skip_if_unavailable=True
+enabled=1
+gpgcheck=1
+gpgkey=https://dl.google.com/linux/linux_signing_key.pub

@@ -1,5 +1,9 @@
 # dotfiles.toml for CI containers (no systemd, no GUI, no GPU).
-# Add GUI/hardware modules here as they are created (plasma, nvidia,
-# desktop-apps, virtualization, 1password, vscode, obsidian, insomnia):
-# unknown ids are an error, so only list modules that exist.
-exclude = []
+# GUI and hardware modules are checked in VMs instead (agentic.md, Testing).
+# Unknown ids are an error, so only list modules that exist.
+exclude = [
+  "1password", "chrome", "vscode",                     # desktop apps from vendor repos
+  "flatpak", "desktop-apps", "obsidian", "insomnia",   # Flatpak apps
+  "plasma",                                            # KDE settings
+  "virtualization", "nvidia",                          # hardware
+]

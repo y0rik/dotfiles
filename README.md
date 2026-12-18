@@ -88,6 +88,17 @@ exclude = ["nvidia"]       # install everything EXCEPT these modules
 | `cloud` | bootstrap | Azure CLI, AWS CLI, Google Cloud CLI (install only; sign in yourself) | base |
 | `gh` | bootstrap | GitHub CLI (install only; sign in yourself) | base |
 | `powershell` | bootstrap | PowerShell 7; modules Microsoft.WinGet.Client, Microsoft.Graph, Az, Pester, PSScriptAnalyzer, PassPushPosh (current user, from the PowerShell Gallery; installed ones are left alone) | base |
+| `1password` | bootstrap | 1Password desktop app and the `op` CLI, from 1Password's repo (sign in yourself; post-bootstrap needs it) | base |
+| `vscode` | bootstrap | Visual Studio Code from Microsoft's repo; the extensions listed in `modules/vscode/extensions.txt` that are missing (removing a line doesn't uninstall) | base |
+| `chrome` | bootstrap | Google Chrome from Google's repo | base |
+| `flatpak` | bootstrap | Flatpak and the Flathub remote for your user | base |
+| `desktop-apps` | bootstrap | Spotify, Bambu Studio, calibre, Foliate, LocalSend (Flathub, per user) | flatpak |
+| `obsidian` | bootstrap | Obsidian (Flathub, per user) | flatpak |
+| `insomnia` | bootstrap | Insomnia (Flathub, per user) | flatpak |
+| `plasma` | bootstrap | KDE settings from `modules/plasma/settings.sh`: keyboard layouts us/pl/ru (Meta+Space), Breeze Dark, Chrome as browser, tiling gap; most apply after logging in again | base |
+| `virtualization` | bootstrap | QEMU/KVM, libvirt, virt-manager, virt-install; libvirt started, you added to the `libvirt` group (log out and back in once); plain `virsh` uses the system connection | base |
+| `nvidia` | bootstrap | NVIDIA driver, only with an NVIDIA GPU (else `skipped`): akmod-nvidia from RPM Fusion on Fedora, `ubuntu-drivers` on Kubuntu; reboot afterwards | base |
+| `projects` | bootstrap | the folder `~/projects/git_root` | base |
 
 _(More modules are being added.)_
 
@@ -132,7 +143,11 @@ The latest Fedora KDE Plasma and the latest Kubuntu. Anything else is refused be
 
 ## Troubleshooting
 
-_(planned)_
+- **A module failed**: the ✗ line gives the reason; the log (`=== <id> START …` to `=== <id> END …`) has the full output. Fix it and re-run `dotfiles --only <id>`.
+- **`docker` / `virsh` need sudo after the run**: the group change takes effect after logging out and back in.
+- **Plasma settings didn't change**: log out and back in. To change one, edit its `kset` line in `modules/plasma/settings.sh` (it overwrites a value you set in System Settings on the next run).
+- **NVIDIA driver installed but not loaded**: reboot. On Fedora with Secure Boot on, the driver only loads after its signing key is enrolled: `sudo mokutil --import /etc/pki/akmods/certs/public_key.der`, reboot and enrol it in the blue MOK screen.
+- **A Flatpak app is missing from the menu**: log out and back in once after the first Flatpak install (the menu reads Flatpak's folders at login).
 
 ## Development
 

@@ -1,0 +1,18 @@
+# Flathub app ids. Flatpak apps can't be pinned: "latest" only.
+[bootstrap.packages]
+"flatpak-user:com.spotify.Client" = "latest"
+"flatpak-user:com.bambulab.BambuStudio" = "latest"
+"flatpak-user:com.calibre_ebook.calibre" = "latest"
+"flatpak-user:com.github.johnfactotum.Foliate" = "latest"
+"flatpak-user:org.localsend.localsend_app" = "latest"
+
+# mise skips flatpak entries when flatpak isn't on PATH; this check makes that a failure.
+[tasks.bootstrap]
+description = "Check the apps are installed"
+run = """
+set -e
+have="$(flatpak list --user --app --columns=application)"
+for app in com.spotify.Client com.bambulab.BambuStudio com.calibre_ebook.calibre com.github.johnfactotum.Foliate org.localsend.localsend_app; do
+  printf '%s\\n' "$have" | grep -qx "$app" || { echo "not installed: $app"; exit 1; }
+done
+"""

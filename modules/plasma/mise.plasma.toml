@@ -1,0 +1,11 @@
+# Both are already installed on a KDE Plasma 6 desktop; listed so the module
+# says what it needs (kreadconfig6/kwriteconfig6, plasma-apply-colorscheme).
+[bootstrap.packages]
+kconfig = { names = { apt = "libkf6config-bin", dnf = "kf6-kconfig" } }
+plasma-workspace = "latest"
+
+# KDE config files are not linked from the repo: KDE rewrites them on save,
+# which replaces a link with a real file. Settings go through settings.sh.
+[tasks.bootstrap]
+description = "Apply the Plasma settings in settings.sh"
+run = "bash '{{config_root}}/settings.sh'"

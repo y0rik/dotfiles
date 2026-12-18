@@ -1,0 +1,2 @@
+description = "Google Chrome from Google's repo"
+depends = ["base"]

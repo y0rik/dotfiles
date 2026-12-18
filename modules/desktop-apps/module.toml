@@ -1,0 +1,2 @@
+description = "Spotify, Bambu Studio, calibre, Foliate and LocalSend from Flathub"
+depends = ["flatpak"]

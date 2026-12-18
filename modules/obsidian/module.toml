@@ -1,0 +1,2 @@
+description = "Obsidian from Flathub"
+depends = ["flatpak"]

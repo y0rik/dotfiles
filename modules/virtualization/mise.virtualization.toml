@@ -1,0 +1,14 @@
+[bootstrap.packages]
+qemu = { names = { apt = "qemu-system-x86", dnf = "qemu-kvm" } }
+libvirt = { names = { apt = "libvirt-daemon-system", dnf = "libvirt" } }
+libvirt-client = { names = { apt = "libvirt-clients", dnf = "libvirt-client" } }
+virt-install = "latest"
+virt-manager = "latest"
+
+[dotfiles]
+"~/.config/libvirt/libvirt.conf" = "files/libvirt.conf"
+
+# Group and service here, not [bootstrap.users]/[bootstrap.services] (see modules/docker).
+[tasks.bootstrap]
+description = "Add you to the libvirt group, start libvirt, check virsh"
+run = "bash '{{config_root}}/setup.sh'"

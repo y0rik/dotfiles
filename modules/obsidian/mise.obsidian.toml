@@ -1,0 +1,7 @@
+[bootstrap.packages]
+"flatpak-user:md.obsidian.Obsidian" = "latest"
+
+# mise skips flatpak entries when flatpak isn't on PATH; this check makes that a failure.
+[tasks.bootstrap]
+description = "Check Obsidian is installed"
+run = "flatpak info --user md.obsidian.Obsidian >/dev/null"

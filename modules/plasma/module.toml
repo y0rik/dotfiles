@@ -1,0 +1,2 @@
+description = "KDE Plasma settings (keyboard layouts, colour scheme, …) written with kwriteconfig6"
+depends = ["base"]

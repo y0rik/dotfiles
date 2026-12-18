@@ -1,0 +1,2 @@
+description = "Visual Studio Code from Microsoft's repo, plus the extensions in extensions.txt"
+depends = ["base"]

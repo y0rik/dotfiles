@@ -1,0 +1,7 @@
+[bootstrap.packages]
+"flatpak-user:rest.insomnia.Insomnia" = "latest"
+
+# mise skips flatpak entries when flatpak isn't on PATH; this check makes that a failure.
+[tasks.bootstrap]
+description = "Check Insomnia is installed"
+run = "flatpak info --user rest.insomnia.Insomnia >/dev/null"

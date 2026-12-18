@@ -1,0 +1,13 @@
+[bootstrap.packages]
+flatpak = "latest"
+
+# mise doesn't add Flatpak remotes. Apps install per user (flatpak-user:): a
+# system-wide install asks polkit for a password in a desktop session, which
+# an unattended run can't answer.
+[tasks.bootstrap]
+description = "Add the Flathub remote for your user"
+run = """
+set -e
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remotes --user --columns=name | grep -qx flathub
+"""

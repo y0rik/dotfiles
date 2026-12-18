@@ -5,15 +5,18 @@
 #   1. install.sh from scratch: git/curl, mise, clone, runner → exit 0
 #   2. every applied module has nothing left to change: `bootstrap plan` shows
 #      no package changes and `bootstrap status --missing` passes (tools, dotfiles)
-#   3. second and third runs exit 0
+#   3. second and third runs exit 0 and print no "changed:" lines
 #   4. module "bash": ~/.bashrc has the include line once; a new interactive
 #      shell has ~/.local/bin on PATH, mise activated and the oh-my-posh prompt
+#
+# DOTFILES_TEST_CONFIG overrides the config: the VM check (agentic.md, Testing)
+# runs the repo's own dotfiles.toml, which selects every module.
 set -euo pipefail
 
 export DOTFILES_REPO=/src DOTFILES_BRANCH=ci-under-test
 # /src belongs to another uid; let git clone from it.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
-config=/src/tests/integration/dotfiles.ci.toml
+config="${DOTFILES_TEST_CONFIG:-/src/tests/integration/dotfiles.ci.toml}"
 
 show_logs() {
   local f
@@ -60,8 +63,14 @@ done
 ((changed == 0)) || { echo "FAILED: modules still have changes after a run (virtual package name?)"; exit 1; }
 
 echo "## runs 2 and 3: re-run"
+before="$(ls "$HOME"/.dotfiles_log/)"
 dotfiles --bootstrap --yes --config "$config"
 dotfiles --bootstrap --yes --config "$config"
+# Module scripts print "changed: …" when they change a setting (modules/plasma).
+for f in "$HOME"/.dotfiles_log/*.log; do
+  grep -qxF "${f##*/}" <<<"$before" && continue
+  if grep -n '^changed: ' "$f"; then echo "FAILED: a re-run changed settings ($f)"; exit 1; fi
+done
 
 if [[ " ${ids[*]} " == *" bash "* ]]; then
   echo "## module bash: ~/.bashrc and a new shell"

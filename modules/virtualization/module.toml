@@ -1,0 +1,2 @@
+description = "QEMU/KVM, libvirt and virt-manager; you in the libvirt group; virsh uses the system connection"
+depends = ["base"]

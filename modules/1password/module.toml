@@ -1,0 +1,2 @@
+description = "1Password desktop app and the op CLI, from 1Password's own repo"
+depends = ["base"]

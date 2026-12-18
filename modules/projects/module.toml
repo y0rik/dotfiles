@@ -1,0 +1,2 @@
+description = "Your projects folder: ~/projects/git_root"
+depends = ["base"]

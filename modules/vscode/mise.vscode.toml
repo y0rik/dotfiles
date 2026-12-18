@@ -1,0 +1,21 @@
+# The code package writes its own repo file on Ubuntu; mise's
+# [bootstrap.apt.sources] would then clash with it, so the repo is added the
+# vendor's way on both distros (modules/base/vendor-repo.sh).
+[bootstrap.hooks]
+pre-packages = "bash '{{config_root}}/../base/vendor-repo.sh' '{{config_root}}' vscode https://packages.microsoft.com/keys/microsoft.asc BC528686B50D79E339D3721CEB3E94ADBE1229CF"
+
+[bootstrap.packages]
+code = "latest"
+
+[tasks.bootstrap]
+description = "Install the extensions in extensions.txt that are missing"
+run = """
+set -e
+if [ ! -f /etc/fedora-release ]; then apt-cache policy >/dev/null; fi
+code --version
+have="$(code --list-extensions)"
+while read -r ext; do
+  case "$ext" in ''|'#'*) continue ;; esac
+  if ! printf "%s\\n" "$have" | grep -qix -- "$ext"; then code --install-extension "$ext"; fi
+done < '{{config_root}}/extensions.txt'
+"""
